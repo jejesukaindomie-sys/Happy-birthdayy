@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Birthday 🎂</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#ff6b6b; --accent2:#ffd166;
+      --text:#f8fafc;
+    }
+    html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+    body{
+      display:flex;align-items:center;justify-content:center;
+      background:
+        radial-gradient(1000px 400px at 10% 10%, rgba(255,107,107,0.06), transparent 10%),
+        linear-gradient(180deg,#071021 0%, #081229 60%);
+      color:var(--text);
+      padding:24px;
+    }
+    .card{
+      width:100%;max-width:820px;border-radius:16px;padding:28px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+      position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.03);
+    }
+    h1{margin:0;font-size:clamp(28px,5vw,48px);letter-spacing:-1px}
+    p.lead{margin:12px 0 20px;color:#d2d9e3}
+    .controls{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{
+      background:linear-gradient(90deg,var(--accent),var(--accent2));
+      padding:10px 16px;border-radius:999px;border:none;color:#071021;font-weight:700;
+      cursor:pointer;font-size:15px;box-shadow:0 6px 18px rgba(255,107,107,0.12);
+    }
+    .btn.alt{
+      background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--text);font-weight:600;
+    }
+    .message{
+      margin-top:18px;padding:14px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid rgba(255,255,255,0.02);
+      font-size:16px;line-height:1.45;
+    }
+    /* Balloon fun */
+    .sky{position:absolute;inset:0;pointer-events:none}
+    .balloon{position:absolute;bottom:-10%;width:48px;height:64px;border-radius:50% 50% 50% 50%;transform-origin:center bottom;opacity:0.95}
+    @keyframes floaty{0%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-24vh) rotate(6deg)}100%{transform:translateY(0) rotate(-6deg)}}
+    .b1{left:8%;background:linear-gradient(180deg,#ffd166,#ff6b6b);animation:floaty 8s ease-in-out infinite;animation-delay:0s}
+    .b2{left:28%;width:40px;height:54px;background:linear-gradient(180deg,#9ad3bc,#6ef0d6);animation:floaty 9.5s ease-in-out infinite;animation-delay:1s}
+    .b3{left:50%;width:56px;height:74px;background:linear-gradient(180deg,#8ec5ff,#6b8cff);animation:floaty 10.5s ease-in-out infinite;animation-delay:.4s}
+    .b4{left:72%;width:44px;height:60px;background:linear-gradient(180deg,#f6a6ff,#ff8fb1);animation:floaty 8.6s ease-in-out infinite;animation-delay:.8s}
+    .b5{left:86%;width:34px;height:48px;background:linear-gradient(180deg,#ffd1a9,#ffb37a);animation:floaty 11s ease-in-out infinite;animation-delay:1.8s}
+    .balloon:after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:-18px;width:2px;height:22px;background:linear-gradient(#ddd,#888);opacity:.25}
+    /* confetti canvas fills */
+    #confetti{position:absolute;inset:0;pointer-events:none}
+    footer{margin-top:18px;color:#a6b0c2;font-size:14px;text-align:right}
+    @media (max-width:420px){.card{padding:20px}}
+  </style>
+</head>
+<body>
+  <div class="card" role="main" aria-live="polite">
+    <div class="sky" aria-hidden="true">
+      <div class="balloon b1"></div>
+      <div class="balloon b2"></div>
+      <div class="balloon b3"></div>
+      <div class="balloon b4"></div>
+      <div class="balloon b5"></div>
+    </div>
+
+    <h1>Happy Birthday! 🎉</h1>
+    <p class="lead">Hai — hari ini khusus buat kamu. Semoga harimu penuh tawa, cake, dan momen manis 💖</p>
+
+    <div class="controls">
+      <button class="btn" id="btnSurprise">Open Surprise 🎁</button>
+      <button class="btn alt" id="btnWish">Show My Wish</button>
+    </div>
+
+    <div class="message" id="message" style="display:none">
+      <strong>Untukmu:</strong>
+      <p style="margin:8px 0 0">
+        Semoga semua mimpi kecilmu jadi nyata — mulai dari hal sederhana sampai yang gede-gede.
+        Teruslah tersenyum, jaga diri, dan jangan lupa aku selalu dukung kamu ✨
+      </p>
+    </div>
+
+    <footer>Made with ❤️ for your special day</footer>
+
+    <canvas id="confetti" width="800" height="600" aria-hidden="true"></canvas>
+  </div>
+
+  <script>
+    // Simple confetti (lightweight)
+    const c = document.getElementById('confetti');
+    const ctx = c.getContext('2d');
+    function resize(){ c.width = innerWidth; c.height = innerHeight; }
+    resize(); addEventListener('resize', resize);
+
+    function rand(a,b){return Math.random()*(b-a)+a}
+    let pieces = [];
+    function spawnConfetti(){
+      pieces = [];
+      for(let i=0;i<100;i++){
+        pieces.push({
+          x: rand(0, c.width),
+          y: rand(-c.height, 0),
+          w: rand(6,14),
+          h: rand(8,18),
+          vx: rand(-1.2,1.2),
+          vy: rand(2,6),
+          rot: rand(0,Math.PI*2),
+          vr: rand(-0.08,0.08),
+          color: ['#ff6b6b','#ffd166','#6ef0d6','#8ec5ff','#f6a6ff'][Math.floor(rand(0,5))]
+        });
+      }
+      run();
+    }
+    function run(){
+      ctx.clearRect(0,0,c.width,c.height);
+      for(let p of pieces){
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.color; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+        ctx.restore();
+      }
+      pieces = pieces.filter(p => p.y < c.height + 50);
+      if(pieces.length>0) requestAnimationFrame(run);
+    }
+
+    // Buttons
+    document.getElementById('btnSurprise').addEventListener('click', ()=>{
+      spawnConfetti();
+      const msg = document.getElementById('message'); msg.style.display='block';
+      // Play small ding (WebAudio)
+      try{
+        const ctx = new (window.AudioContext||window.webkitAudioContext)();
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type='sine'; o.frequency.value=880; g.gain.value=0.0001;
+        o.connect(g); g.connect(ctx.destination); o.start();
+        g.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + 0.6);
+        o.stop(ctx.currentTime + 0.65);
+      }catch(e){}
+    });
+
+    document.getElementById('btnWish').addEventListener('click', ()=>{
+      const el = document.getElementById('message');
+      el.style.display = el.style.display === 'block' ? 'none' : 'block';
+    });
+  </script>
+</body>
+</html>
